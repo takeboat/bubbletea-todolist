@@ -1,15 +1,12 @@
-.PHONY: run build clean
-
+.PHONY: run build clean deps fmt build-all
+ 
 # App name
 APP_NAME=todolist
-BINARY_NAME=bin/$(APP_NAME)
-
 # Build the application
 build:
 	@echo "Building $(APP_NAME)..."
-	@mkdir -p bin
-	@go build -o $(BINARY_NAME) .
-	@echo "Build complete: $(BINARY_NAME)"
+	@go build -o $(APP_NAME) .
+	@echo "Build complete: $(APP_NAME)"
 
 # Run the application
 run:
@@ -19,13 +16,13 @@ run:
 # Clean build artifacts
 clean:
 	@echo "Cleaning..."
-	@rm -rf bin
+	@rm -rf ${APP_NAME}
 	@echo "Clean complete"
 
 # Install dependencies
 deps:
 	@echo "Installing dependencies..."
-	@go mod download
+	@go mod tidy
 	@echo "Dependencies installed"
 
 # Format code
@@ -37,9 +34,6 @@ fmt:
 # Build for multiple platforms
 build-all:
 	@echo "Building for multiple platforms..."
-	@mkdir -p bin
-	@GOOS=linux GOARCH=amd64 go build -o bin/todolist-linux-amd64 .
-	@GOOS=darwin GOARCH=amd64 go build -o bin/todolist-darwin-amd64 .
-	@GOOS=darwin GOARCH=arm64 go build -o bin/todolist-darwin-arm64 .
-	@GOOS=windows GOARCH=amd64 go build -o bin/todolist-windows-amd64.exe .
+	@GOOS=linux GOARCH=amd64 go build -o todolist-linux-amd64 .
+	@GOOS=windows GOARCH=amd64 go build -o todolist-windows-amd64.exe .
 	@echo "Build complete for all platforms"

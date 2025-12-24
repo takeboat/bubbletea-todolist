@@ -46,10 +46,47 @@ func (m Model) Init() tea.Cmd {
 func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.KeyMsg:
-		switch msg.String() {
-		case "ctrl+c", "q":
+		// Always allow quit
+		if msg.String() == "ctrl+c" || msg.String() == "q" {
 			return m, tea.Quit
+		}
 
+		// Handle input mode
+		if m.inputting {
+			switch msg.String() {
+			case "enter":
+				// Add new todo
+				if strings.TrimSpace(m.inputValue) != "" {
+					m.todos = append(m.todos, Todo{
+						Text: m.inputValue,
+						Done: false,
+					})
+					m.cursor = len(m.todos) - 1
+				}
+				m.inputting = false
+				m.inputValue = ""
+
+			case "esc":
+				// Cancel input
+				m.inputting = false
+				m.inputValue = ""
+
+			case "backspace":
+				if len(m.inputValue) > 0 {
+					m.inputValue = m.inputValue[:len(m.inputValue)-1]
+				}
+
+			default:
+				// Handle character input (including space and all other characters)
+				if len(msg.String()) == 1 {
+					m.inputValue += msg.String()
+				}
+			}
+			return m, nil
+		}
+
+		// Handle normal mode
+		switch msg.String() {
 		case "up", "k":
 			if m.cursor > 0 {
 				m.cursor--
@@ -61,28 +98,12 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			}
 
 		case "enter":
-			if m.inputting {
-				// Add new todo
-				if strings.TrimSpace(m.inputValue) != "" {
-					m.todos = append(m.todos, Todo{
-						Text: m.inputValue,
-						Done: false,
-					})
-					m.cursor = len(m.todos) - 1
-				}
-				m.inputting = false
-				m.inputValue = ""
-			}
+			// Do nothing in normal mode
 
 		case "a":
-			// Start adding a new todo (only when not already inputting)
-			if !m.inputting {
-				m.inputting = true
-				m.inputValue = ""
-			} else {
-				// If already inputting, add 'a' to the input
-				m.inputValue += "a"
-			}
+			// Start adding a new todo
+			m.inputting = true
+			m.inputValue = ""
 
 		case " ":
 			// Toggle todo completion
@@ -97,22 +118,6 @@ func (m Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 				if m.cursor >= len(m.todos) && m.cursor > 0 {
 					m.cursor--
 				}
-			}
-
-		case "esc":
-			// Cancel input
-			m.inputting = false
-			m.inputValue = ""
-
-		case "backspace":
-			if m.inputting && len(m.inputValue) > 0 {
-				m.inputValue = m.inputValue[:len(m.inputValue)-1]
-			}
-
-		default:
-			// Handle character input when adding todo
-			if m.inputting && len(msg.String()) == 1 {
-				m.inputValue += msg.String()
 			}
 		}
 	}
